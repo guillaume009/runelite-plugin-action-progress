@@ -62,7 +62,7 @@ public enum Action
 	HERB_MIX_TAR("Mixing", ActionProgressConfig::herbTar, ActionIcon.SPRITE_HERBLORE, 2, 3),
 	HERB_MIX_UNFINISHED("Mixing", ActionProgressConfig::herbPotions, ActionIcon.SPRITE_HERBLORE, 2, 1),
 	MAGIC_CREATE_TABLET("Enchanting", ActionProgressConfig::magicTablets, ActionIcon.SPRITE_MAGIC, 2, 4),
-	MAGIC_ENCHANT_BOLTS("Enchanting", ActionProgressConfig::magicEnchantBolts, ActionIcon.SPRITE_MAGIC, 1, 3),
+	MAGIC_ENCHANT_BOLTS("Enchanting", ActionProgressConfig::magicEnchantBolts, ActionIcon.SPRITE_MAGIC, 0, 3),
 	MAGIC_ENCHANT_JEWELLERY("Enchanting", ActionProgressConfig::magicEnchantJewellery, ActionIcon.SPRITE_MAGIC, 0, 7),
 	MAGIC_CHARGE_ORB("Charging", ActionProgressConfig::magicChargeOrbs, ActionIcon.SPRITE_MAGIC, 3, 6),
 	MAGIC_STRING_JEWELLERY("Stringing jewellery", ActionProgressConfig::magicStringJewellery, ActionIcon.SPRITE_MAGIC, 3),
