@@ -4,6 +4,14 @@ import net.runelite.api.gameval.ItemID;
 
 public interface Fletching
 {
+	// RuneLite gameval constants are not yet available for these newly released items.
+	int ASCENSION_SHARDS = 34669;
+	int ASCENSION_BOLTS = 34684;
+	int DIAMOND_ASCENSION_BOLTS = 34690;
+	int ENCHANTED_DIAMOND_ASCENSION_BOLTS = 34696;
+	int ONYX_ASCENSION_BOLTS = 34702;
+	int ENCHANTED_ONYX_ASCENSION_BOLTS = 34708;
+
 	int[] UNENCHANTED_BOLTS_AND_ARROWS = {
 			ItemID.BOLT, ItemID.BRONZE_ARROW, ItemID.SEEKING_BRONZE_ARROW, ItemID.IRON_ARROW, ItemID.SEEKING_IRON_ARROW,
 			ItemID.STEEL_ARROW, ItemID.SEEKING_STEEL_ARROW, ItemID.MITHRIL_ARROW, ItemID.SEEKING_MITHRIL_ARROW,

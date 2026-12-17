@@ -50,6 +50,7 @@ public enum Action
 	FLETCH_SEER_SPINNING("Spinning", ActionProgressConfig::fletchSpinning, ActionIcon.SPRITE_FLETCHING, 2),
 	FLETCH_JAVELIN("Attaching", ActionProgressConfig::fletchJavelin, ActionIcon.SPRITE_FLETCHING, 2),
 	FLETCH_DART("Attaching", ActionProgressConfig::fletchArrowsAndBolts, ActionIcon.SPRITE_FLETCHING, 2),
+	FLETCH_CHISEL_ASCENSION("Chiseling", ActionProgressConfig::fletchArrowsAndBolts, ActionIcon.SPRITE_FLETCHING, 4, 2),
 	GRIND("Grinding", ActionProgressConfig::grinding, ActionIcon.SPRITE_TOTAL, 0, 2, 3),
 	GRIND_BONE_SHARDS("Grinding", ActionProgressConfig::grinding, ActionIcon.SPRITE_TOTAL, 1, 4),
 	GRIND_DARK_ESSENCE("Grinding", ActionProgressConfig::grinding, ActionIcon.SPRITE_TOTAL, 1, 3, 4),
