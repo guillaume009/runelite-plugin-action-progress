@@ -1221,8 +1221,8 @@ public interface Magic
 		ENCHANT_DRAGONSTONE_DRAGON_BOLT(ItemID.DRAGON_BOLTS_ENCHANTED_DRAGONSTONE, ItemID.DRAGON_BOLTS_UNENCHANTED_DRAGONSTONE, new RuneRequirement(Rune.EARTH, 15),new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.SOUL, 1)),
 		ENCHANT_ONYX_BOLT(ItemID.XBOWS_CROSSBOW_BOLTS_RUNITE_TIPPED_ONYX_ENCHANTED, ItemID.XBOWS_CROSSBOW_BOLTS_RUNITE_TIPPED_ONYX, new RuneRequirement(Rune.FIRE, 20),new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.DEATH, 1)),
 		ENCHANT_ONYX_DRAGON_BOLT(ItemID.DRAGON_BOLTS_ENCHANTED_ONYX, ItemID.DRAGON_BOLTS_UNENCHANTED_ONYX, new RuneRequirement(Rune.FIRE, 20),new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.DEATH, 1)),
-		ENCHANT_DIAMOND_ASCENSION_BOLT(Fletching.ENCHANTED_DIAMOND_ASCENSION_BOLTS, Fletching.DIAMOND_ASCENSION_BOLTS, new RuneRequirement(Rune.EARTH, 10), new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.LAW, 2)),
-		ENCHANT_ONYX_ASCENSION_BOLT(Fletching.ENCHANTED_ONYX_ASCENSION_BOLTS, Fletching.ONYX_ASCENSION_BOLTS, new RuneRequirement(Rune.FIRE, 20), new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.DEATH, 1));
+		ENCHANT_DIAMOND_ASCENSION_BOLT(ItemID.ASCENSION_BOLTS_DIAMOND_ENCHANTED, ItemID.ASCENSION_BOLTS_DIAMOND_UNENCHANTED, new RuneRequirement(Rune.EARTH, 10), new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.LAW, 2)),
+		ENCHANT_ONYX_ASCENSION_BOLT(ItemID.ASCENSION_BOLTS_ONYX_ENCHANTED, ItemID.ASCENSION_BOLTS_ONYX_UNENCHANTED, new RuneRequirement(Rune.FIRE, 20), new RuneRequirement(Rune.COSMIC, 1), new RuneRequirement(Rune.DEATH, 1));
 
 		private final int product;
 
