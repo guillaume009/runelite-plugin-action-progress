@@ -9,7 +9,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
-import net.runelite.api.ItemID;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.ScriptEvent;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ScriptPostFired;
@@ -287,6 +287,9 @@ public class ChatboxDetector extends ActionDetector
 			new Product(FLETCH_ATTACH, DIAMOND_BOLTS, new Ingredient(ADAMANT_BOLTS,10) , new Ingredient(DIAMOND_BOLT_TIPS,10)),
 			new Product(FLETCH_ATTACH, DRAGONSTONE_BOLTS, new Ingredient(RUNITE_BOLTS,10) , new Ingredient(DRAGONSTONE_BOLT_TIPS,10)),
 			new Product(FLETCH_ATTACH, ONYX_BOLTS, new Ingredient(RUNITE_BOLTS,10) , new Ingredient(ONYX_BOLT_TIPS,10)),
+			new Product(FLETCH_CHISEL_ASCENSION, ItemID.ASCENSION_BOLTS, new Ingredient(ItemID.ASCENSION_SHARDS)),
+			new Product(FLETCH_ATTACH_TIPS, ItemID.ASCENSION_BOLTS_DIAMOND_UNENCHANTED, new Ingredient(ItemID.ASCENSION_BOLTS, 10), new Ingredient(DIAMOND_BOLT_TIPS, 10)),
+			new Product(FLETCH_ATTACH_TIPS, ItemID.ASCENSION_BOLTS_ONYX_UNENCHANTED, new Ingredient(ItemID.ASCENSION_BOLTS, 10), new Ingredient(ONYX_BOLT_TIPS, 10)),
 			new Product(FLETCH_ATTACH_3T, KEBBIT_BOLTS, new Ingredient(KEBBIT_SPIKE)),
 			new Product(FLETCH_ATTACH_3T, LONG_KEBBIT_BOLTS, new Ingredient(LONG_KEBBIT_SPIKE)),
 			new Product(FLETCH_ATTACH_3T, SUNLIGHT_ANTLER_BOLTS, new Ingredient(SUNLIGHT_ANTLER)),
@@ -453,7 +456,7 @@ public class ChatboxDetector extends ActionDetector
 		}
 		for (int leaveItem : Woodcutting.LEAVES){
 			for (int foodItem : Woodcutting.RATION_FOOD) {
-				this.registerAction(MAKING_FORESTERS_RATION, ItemID.FORESTERS_RATION, leaveItem, foodItem);
+				this.registerAction(MAKING_FORESTERS_RATION, ItemID.FORESTRY_RATION, leaveItem, foodItem);
 			}
 		}
 		/*
