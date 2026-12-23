@@ -21,6 +21,9 @@ public final class ReleaseNotesData {
 
     static {
         List<Release> releases = new ArrayList<>();
+	releases.add(new Release("1.31", Arrays.asList(
+	    "Fix cannonball smelting timing - Thanks @kevin4runescape",
+        "Add support for ascension bolts staff - Thanks @kevin4runescape")));
 		
 	releases.add(new Release("1.30", Arrays.asList(
 	    "Fix golem crafting progress timing - Thanks @0xJeu",
