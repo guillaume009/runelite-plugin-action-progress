@@ -3,7 +3,6 @@ package com.github.calebwhiting.runelite.dev;
 import com.github.calebwhiting.runelite.api.event.DestinationChanged;
 import com.github.calebwhiting.runelite.api.event.LocalRegionChanged;
 import com.github.calebwhiting.runelite.data.IDQuery;
-import com.github.calebwhiting.runelite.plugins.actionprogress.ActionProgressPlugin;
 import com.google.inject.Inject;
 import com.google.inject.Provides;
 import net.runelite.api.Actor;
@@ -22,7 +21,6 @@ import net.runelite.api.events.*;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDependency;
 import net.runelite.client.plugins.PluginDescriptor;
 import org.apache.commons.text.WordUtils;
 
@@ -37,7 +35,6 @@ import java.util.stream.Stream;
 		developerPlugin = true,
 		enabledByDefault = false
 )
-@PluginDependency(ActionProgressPlugin.class)
 public class ActionDiagnosticsPlugin extends Plugin
 {
 	private LinkedList<HistoricEvent> history;
