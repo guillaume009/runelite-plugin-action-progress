@@ -96,7 +96,7 @@ public class ActionDiagnosticsPlugin extends Plugin
 	private void push(String eventId, Object... args)
 	{
 		if (args.length % 2 != 0) {
-			throw new IllegalArgumentException();
+			throw new IllegalArgumentException("Arguments must consist of key/value pairs");
 		}
 		StringBuilder data = new StringBuilder();
 		for (int i = 0; i < args.length; i += 2) {
@@ -266,9 +266,14 @@ public class ActionDiagnosticsPlugin extends Plugin
 	@Subscribe
 	public void onMenuOptionClicked(MenuOptionClicked evt)
 	{
+		// Retrieving the id but calling it index? Not sure why but it's not crashing anymore
+		int selectedWidgetId = -1;
+		if (this.client.getSelectedWidget() != null) {
+			selectedWidgetId = this.client.getSelectedWidget().getId();
+		}
 		this.push("menu-option", "0", evt.getParam0(), "1", evt.getParam1(), "opt", evt.getMenuOption(), "target",
 				evt.getMenuTarget(), "action", evt.getMenuAction(), "id", evt.getId(), "selected-index",
-				this.client.getSelectedWidget().getId()
+				selectedWidgetId
 		);
 	}
 
