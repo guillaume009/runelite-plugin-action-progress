@@ -7,6 +7,7 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.gameval.VarClientID;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -86,6 +87,16 @@ public class IDQuery
 		}
 	};
 
+	private static final LazyInitializer<IDQuery> VARCLIENTID_DATABASE = new LazyInitializer<IDQuery>()
+	{
+		@Override
+		protected IDQuery create()
+		{
+			return new IDQuery(VarClientID.class);
+		}
+	};
+
+
 	private final Set<Integer> results;
 
 	private final Map<String, Integer> nameToIdMap;
@@ -138,6 +149,11 @@ public class IDQuery
 	public static IDQuery ofVarbits()
 	{
 		return VARBIT_DATABASE.get().copy();
+	}
+
+	public static IDQuery ofVarClientIDs()
+	{
+		return VARCLIENTID_DATABASE.get().copy();
 	}
 
 	public static IDQuery ofWidgets()

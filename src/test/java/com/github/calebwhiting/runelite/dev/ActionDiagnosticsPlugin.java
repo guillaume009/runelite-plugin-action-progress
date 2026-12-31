@@ -48,6 +48,7 @@ public class ActionDiagnosticsPlugin extends Plugin
 	private int lastTriggerTick = 0;
 
 	private int[] pClientVars;
+	private Map<Integer, Object> previousClientVariables;
 
 	private HashMap<Integer, Item[]> inventoryMap;
 
@@ -64,6 +65,7 @@ public class ActionDiagnosticsPlugin extends Plugin
 		this.history = new LinkedList<>();
 		this.clientScriptsQuery = new IDQuery(ClientScriptID.class);
 		this.pClientVars = this.client.getVarps().clone();
+		this.previousClientVariables = new HashMap<>(this.client.getVarcMap());
 		this.inventoryMap = new HashMap<>();
 	}
 
@@ -75,6 +77,7 @@ public class ActionDiagnosticsPlugin extends Plugin
 		this.history = null;
 		this.clientScriptsQuery = null;
 		this.pClientVars = null;
+		this.previousClientVariables = null;
 		this.inventoryMap.clear();
 	}
 
@@ -322,25 +325,33 @@ public class ActionDiagnosticsPlugin extends Plugin
 	@Subscribe
 	public void onVarClientIntChanged(VarClientIntChanged evt)
 	{
-		@Varbit
 		int index = evt.getIndex();
-		if (this.client.getVarps()[index] == this.pClientVars[index]) {
+		int newValue =  this.client.getVarcIntValue(index);
+		Object current = previousClientVariables.get(index);
+		if (current != null && current.equals(newValue)) {
 			return;
 		}
-		String name = IDQuery.ofVarbits().getNameString(index);
+		previousClientVariables.put(index, newValue);
+
+		String name = IDQuery.ofVarClientIDs().getNameString(index);
 		name = name == null ? String.valueOf(index) : name;
-		this.push("int-var", "index", name, "value", this.client.getVarcIntValue(index));
-		this.pClientVars[index] = this.client.getVarps()[index];
+		this.push("int-var", "index", name, "value", newValue);
 	}
 
 	@Subscribe
 	public void onVarClientStrChanged(VarClientStrChanged evt)
 	{
-		@Varbit
 		int index = evt.getIndex();
-		String name = IDQuery.ofVarbits().getNameString(index);
+		String newValue = this.client.getVarcStrValue(index);
+
+		if (newValue.equals(previousClientVariables.get(index))) {
+			return;
+		}
+		previousClientVariables.put(index, newValue);
+
+		String name = IDQuery.ofVarClientIDs().getNameString(index);
 		name = name == null ? String.valueOf(index) : name;
-		this.push("str-var", "id", name, "value", this.client.getVarcStrValue(index));
+		this.push("str-var", "id", name, "value", newValue);
 	}
 
 	@Subscribe
