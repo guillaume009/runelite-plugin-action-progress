@@ -12,6 +12,7 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.events.*;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.widgets.InterfaceID;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
@@ -57,8 +58,6 @@ public class InterruptManager
 	private static final int SKILL_GUIDE_GROUP_ID = 214;
 
 	private static final int COMBAT_ACHIEVEMENTS_GROUP_ID = 717;
-
-	private static final int VAR_PLAYER_RUNNING = 173;
 
 	private static final int[] WIDGET_GROUPS_INTERRUPT = {
 			InterfaceID.COLLECTION_LOG, InterfaceID.LEVEL_UP, InterfaceID.BANK, InterfaceID.BANK_PIN,
@@ -118,7 +117,7 @@ public class InterruptManager
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged evt)
 	{
-		if (evt.getValue() == VAR_PLAYER_RUNNING) {
+		if (evt.getVarpId() == VarPlayerID.OPTION_RUN) {
 			if (client.getLocalDestinationLocation() == null) {
 				this.interrupt("run toggled");
 			}
