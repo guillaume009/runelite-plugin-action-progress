@@ -3,7 +3,6 @@ package com.github.calebwhiting.runelite.dev;
 import com.github.calebwhiting.runelite.api.event.DestinationChanged;
 import com.github.calebwhiting.runelite.api.event.LocalRegionChanged;
 import com.github.calebwhiting.runelite.data.IDQuery;
-import com.github.calebwhiting.runelite.plugins.actionprogress.ActionProgressPlugin;
 import com.google.inject.Inject;
 import com.google.inject.Provides;
 import net.runelite.api.Actor;
@@ -15,14 +14,12 @@ import net.runelite.api.Script;
 import net.runelite.api.ScriptEvent;
 import net.runelite.api.Skill;
 import net.runelite.api.ItemContainer;
-import net.runelite.api.annotations.Varbit;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDependency;
 import net.runelite.client.plugins.PluginDescriptor;
 import org.apache.commons.text.WordUtils;
 
@@ -37,7 +34,6 @@ import java.util.stream.Stream;
 		developerPlugin = true,
 		enabledByDefault = false
 )
-@PluginDependency(ActionProgressPlugin.class)
 public class ActionDiagnosticsPlugin extends Plugin
 {
 	private LinkedList<HistoricEvent> history;
@@ -50,7 +46,9 @@ public class ActionDiagnosticsPlugin extends Plugin
 
 	private int lastTriggerTick = 0;
 
-	private int[] pClientVars;
+	// Caches so events aren't spammed with duplicates
+	private int[] previousClientVarps;
+	private Map<Integer, Object> previousClientVariables;
 
 	private HashMap<Integer, Item[]> inventoryMap;
 
@@ -66,7 +64,8 @@ public class ActionDiagnosticsPlugin extends Plugin
 		IDQuery.ofScripts();
 		this.history = new LinkedList<>();
 		this.clientScriptsQuery = new IDQuery(ClientScriptID.class);
-		this.pClientVars = this.client.getVarps().clone();
+		this.previousClientVarps = this.client.getVarps().clone();
+		this.previousClientVariables = new HashMap<>(this.client.getVarcMap());
 		this.inventoryMap = new HashMap<>();
 	}
 
@@ -77,7 +76,8 @@ public class ActionDiagnosticsPlugin extends Plugin
 		this.history.clear();
 		this.history = null;
 		this.clientScriptsQuery = null;
-		this.pClientVars = null;
+		this.previousClientVarps = null;
+		this.previousClientVariables = null;
 		this.inventoryMap.clear();
 	}
 
@@ -99,7 +99,7 @@ public class ActionDiagnosticsPlugin extends Plugin
 	private void push(String eventId, Object... args)
 	{
 		if (args.length % 2 != 0) {
-			throw new IllegalArgumentException();
+			throw new IllegalArgumentException("Arguments must consist of key/value pairs");
 		}
 		StringBuilder data = new StringBuilder();
 		for (int i = 0; i < args.length; i += 2) {
@@ -196,15 +196,22 @@ public class ActionDiagnosticsPlugin extends Plugin
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged evt)
 	{
-		@Varbit
-		int index = evt.getValue();
-		if (this.client.getVarps()[index] == this.pClientVars[index]) {
+		int varbitId = evt.getVarbitId();
+		int varpId = evt.getVarpId();
+		int value = evt.getValue();
+
+		// Either varbit or varp, -1 is the flag for varp
+		if (varbitId != -1) {
+			String name = IDQuery.ofVarbits().getNameString(varbitId);
+			this.push("varbit", "index", varbitId, "name", name, "to", evt.getValue());
 			return;
 		}
-		String name = IDQuery.ofVarbits().getNameString(index);
-		name = name == null ? String.valueOf(index) : name;
-		this.push("varbit", "index", name, "from", this.pClientVars[index], "to", this.client.getVarbitValue(index));
-		this.pClientVars[index] = this.client.getVarps()[index];
+
+		if (value != this.previousClientVarps[varpId]) {
+			String name = IDQuery.ofVarps().getNameString(varpId);
+			this.push("varp", "index", varpId, "name", name, "from", this.previousClientVarps[varpId], "to", value);
+			this.previousClientVarps[varpId] = value;
+		}
 	}
 
 	@Subscribe
@@ -269,9 +276,14 @@ public class ActionDiagnosticsPlugin extends Plugin
 	@Subscribe
 	public void onMenuOptionClicked(MenuOptionClicked evt)
 	{
+		// Retrieving the id but calling it index? Not sure why but it's not crashing anymore
+		int selectedWidgetId = -1;
+		if (this.client.getSelectedWidget() != null) {
+			selectedWidgetId = this.client.getSelectedWidget().getId();
+		}
 		this.push("menu-option", "0", evt.getParam0(), "1", evt.getParam1(), "opt", evt.getMenuOption(), "target",
 				evt.getMenuTarget(), "action", evt.getMenuAction(), "id", evt.getId(), "selected-index",
-				this.client.getSelectedWidget().getId()
+				selectedWidgetId
 		);
 	}
 
@@ -320,25 +332,33 @@ public class ActionDiagnosticsPlugin extends Plugin
 	@Subscribe
 	public void onVarClientIntChanged(VarClientIntChanged evt)
 	{
-		@Varbit
 		int index = evt.getIndex();
-		if (this.client.getVarps()[index] == this.pClientVars[index]) {
+		int newValue =  this.client.getVarcIntValue(index);
+		Object current = previousClientVariables.get(index);
+		if (current != null && current.equals(newValue)) {
 			return;
 		}
-		String name = IDQuery.ofVarbits().getNameString(index);
+		previousClientVariables.put(index, newValue);
+
+		String name = IDQuery.ofVarClientIDs().getNameString(index);
 		name = name == null ? String.valueOf(index) : name;
-		this.push("int-var", "index", name, "value", this.client.getVarcIntValue(index));
-		this.pClientVars[index] = this.client.getVarps()[index];
+		this.push("int-var", "index", name, "value", newValue);
 	}
 
 	@Subscribe
 	public void onVarClientStrChanged(VarClientStrChanged evt)
 	{
-		@Varbit
 		int index = evt.getIndex();
-		String name = IDQuery.ofVarbits().getNameString(index);
+		String newValue = this.client.getVarcStrValue(index);
+
+		if (newValue.equals(previousClientVariables.get(index))) {
+			return;
+		}
+		previousClientVariables.put(index, newValue);
+
+		String name = IDQuery.ofVarClientIDs().getNameString(index);
 		name = name == null ? String.valueOf(index) : name;
-		this.push("str-var", "id", name, "value", this.client.getVarcStrValue(index));
+		this.push("str-var", "id", name, "value", newValue);
 	}
 
 	@Subscribe
