@@ -6,17 +6,17 @@ import com.github.calebwhiting.runelite.api.event.Interrupt;
 import com.github.calebwhiting.runelite.plugins.actionprogress.event.ActionStartedEvent;
 import com.github.calebwhiting.runelite.plugins.actionprogress.event.ActionStoppedEvent;
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
-import net.runelite.api.gameval.InventoryID;
-import net.runelite.api.ItemContainer;
 import net.runelite.api.events.GameTick;
-import net.runelite.api.gameval.ItemID;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
+
+import java.util.List;
 
 @Slf4j
 @Singleton
@@ -32,6 +32,8 @@ public class ActionManager
 	@Inject private TickManager tickManager;
 
 	@Inject private ActionProgressConfig config;
+
+	@Inject @Getter private Provider<List<ActionModifier>> modifiers;
 
 	/**
 	 * The tick which started the series of actions
@@ -97,6 +99,9 @@ public class ActionManager
 		this.actionStartMs = System.currentTimeMillis();
 		this.actionEndMs = this.actionStartMs + duration;
 		this.actionCount = actionCount;
+		for (ActionModifier modifier : modifiers.get()) {
+			modifier.onActionStarted(action, itemId);
+		}
 		this.interruptManager.setWaiting(true);
 		log.debug("Started action: {} x {} ({} -> {})", this.actionCount, action.name(), this.actionStartTick,
 				this.actionEndTick
@@ -108,6 +113,9 @@ public class ActionManager
 	private void resetAction()
 	{
 		log.debug("resetting action");
+		for (ActionModifier modifier : modifiers.get()) {
+			modifier.reset();
+		}
 		if (this.currentAction != null) {
 			this.eventBus.post(new ActionStoppedEvent(this.currentAction, this.currentProductId, this.actionCount,
 					this.actionStartTick, this.actionEndTick,
@@ -117,6 +125,23 @@ public class ActionManager
 		this.currentAction = null;
 		this.currentProductId = this.actionStartTick = this.actionEndTick = this.actionCount = -1;
 		this.actionStartMs = this.actionEndMs = 0L;
+	}
+
+	void shutDown()
+	{
+		this.interruptManager.setWaiting(false);
+		this.resetAction();
+	}
+
+	void adjustActionCount(int adjusted)
+	{
+		if (adjusted == this.actionCount) {
+			return;
+		}
+		this.actionCount = adjusted;
+		this.actionEndTick = Math.max(this.client.getTickCount(),
+				this.actionStartTick + calculateActionTicks(this.currentAction, adjusted));
+		this.actionEndMs = System.currentTimeMillis() + this.getApproximateCompletionTime();
 	}
 
 	@Subscribe(priority = -1)
@@ -171,30 +196,12 @@ public class ActionManager
 	}
 
 	public int[] getActionTickTimes(Action action) {
-		// Should maybe be more generic in the future to handle different "modifiers" to actions
-		if (!isBoostableFletchingAction(action)) {
-			return action.getTickTimes();
+		int[] timings = action.getTickTimes();
+		for (ActionModifier modifier : modifiers.get()) {
+			timings = modifier.adjustTickTimes(action, timings);
 		}
 
-		boolean hasFletchingKnife = hasFletchingKnifeInInventory() || isWearingFletchingKnife();
-		if (!hasFletchingKnife) {
-			return action.getTickTimes();
-		}
-
-		int[] original = action.getTickTimes();
-		int length = original.length == 1 ? 2 : original.length;
-		int[] adjusted = new int[length];
-
-		// The first tick remains unchanged
-		adjusted[0] = original[0];
-
-		// The following ticks are 1 tick faster
-		for (int i = 1; i < length; i++) {
-			int baseTick = (i < original.length) ? original[i] : original[0];
-			adjusted[i] = Math.max(1, baseTick - 1);
-		}
-
-		return adjusted;
+		return timings;
 	}
 
 	public long getApproximateCompletionTime()
@@ -202,31 +209,6 @@ public class ActionManager
 		float ticksLeft = getTicksLeft();
 		long timeSinceTick = System.currentTimeMillis() - this.tickManager.getLastTickTime();
 		return Math.round((ticksLeft * TickManager.PERFECT_TICK_TIME) - timeSinceTick);
-	}
-
-	private boolean isBoostableFletchingAction(Action action) {
-		String name = action.name();
-		return name.contains("FLETCH")
-			   && !name.contains("TIPS")
-			   && action.getDescription().equals("Cutting");
-	}
-
-	private boolean hasFletchingKnifeInInventory() {
-		ItemContainer inventory = this.client.getItemContainer(InventoryID.INV);
-		if (inventory == null) {
-			return false;
-		}
-
-		return inventory.contains(ItemID.FLETCHING_KNIFE);
-	}
-
-	private boolean isWearingFletchingKnife() {
-		ItemContainer gear = this.client.getItemContainer(InventoryID.WORN);
-		if (gear == null) {
-			return false;
-		}
-
-		return gear.contains(ItemID.FLETCHING_KNIFE);
 	}
 
 }

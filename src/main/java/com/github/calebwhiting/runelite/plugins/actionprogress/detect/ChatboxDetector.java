@@ -4,6 +4,7 @@ import com.github.calebwhiting.runelite.api.InventoryManager;
 import com.github.calebwhiting.runelite.data.*;
 import com.github.calebwhiting.runelite.plugins.actionprogress.Action;
 import com.github.calebwhiting.runelite.plugins.actionprogress.ActionUtils;
+import com.github.calebwhiting.runelite.plugins.actionprogress.JewellersChiselModifier;
 import com.github.calebwhiting.runelite.plugins.actionprogress.Product;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -358,6 +359,8 @@ public class ChatboxDetector extends ActionDetector
 
 	@Inject private ActionUtils actionUtils;
 
+	@Inject private JewellersChiselModifier jewellersChiselModifier;
+
 	private int selectedIndex = -1;
 
 	private String question;
@@ -545,12 +548,56 @@ public class ChatboxDetector extends ActionDetector
 					ProcessRecipe(currentProductId, amount, recipe);
 				}
 				break;
+			case "How many sets of 6 will you make?":
+			case "How many sets of 12 will you make?":
+			case "How many sets of 24 will you make?":
+				if (this.itemActions.get(currentProductId) == FLETCH_CUT_TIPS) {
+					int ingredientId;
+					switch (currentProductId) {
+						case ItemID.OPAL_BOLTTIPS:
+							ingredientId = ItemID.OPAL;
+							break;
+						case ItemID.PEARL_BOLTTIPS:
+							ingredientId = question.contains("24") ? ItemID.BIGOYSTERPEARLS : ItemID.SMALLOYSTERPEARLS;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_JADE:
+							ingredientId = ItemID.JADE;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_REDTOPAZ:
+							ingredientId = ItemID.RED_TOPAZ;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_SAPPHIRE:
+							ingredientId = ItemID.SAPPHIRE;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_EMERALD:
+							ingredientId = ItemID.EMERALD;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_RUBY:
+							ingredientId = ItemID.RUBY;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_DIAMOND:
+							ingredientId = ItemID.DIAMOND;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_DRAGONSTONE:
+							ingredientId = ItemID.DRAGONSTONE;
+							break;
+						case ItemID.XBOWS_BOLT_TIPS_ONYX:
+							ingredientId = ItemID.ONYX;
+							break;
+						default:
+							log.debug("Cannot identify the selected bolt tip ingredient for product {}", currentProductId);
+							return;
+					}
+					Product recipe = new Product(FLETCH_CUT_TIPS, currentProductId, new Ingredient(ingredientId));
+					ProcessRecipe(currentProductId, amount, recipe);
+					break;
+				}
 			case "?":
 			default:
 				WorldPoint seersSpiningWheelLocation = new WorldPoint(VAR_SEER_SPIN_X_COORD, VAR_SEER_SPIN_Y_COORD, VAR_SEER_SPIN_Z_COORD);
 
 				if(this.client.getLocalPlayer().getWorldLocation().distanceTo(seersSpiningWheelLocation) < 5 && client.getVarbitValue(VarbitID.KANDARIN_MEDIUM_REWARD) == 1){
-					//still not checking the achievment
+					//still not checking the achievement
 					Product recipe = Recipe.forProduct(SEERS_SPIN_DIARY_PRODUCTS, currentProductId, this.inventoryManager);
 					if (recipe == null) {
 						recipe = Recipe.forProduct(MULTI_MATERIAL_PRODUCTS, currentProductId, this.inventoryManager);
@@ -568,13 +615,14 @@ public class ChatboxDetector extends ActionDetector
 	private void ProcessRecipe(int currentProductId, int amount, Product recipe)
 	{
 		if (recipe != null) {
-			amount = Math.min(amount, recipe.getMakeProductCount(this.inventoryManager));
+			int available = recipe.getMakeProductCount(this.inventoryManager);
+			amount = Math.min(amount, available);
 			if (amount > 0) {
-				this.actionManager.setAction(
-						recipe.getAction(),
-						amount,
-						recipe.getIsSelectingIngredientAsProduct() ? recipe.getProductId() : currentProductId
-				);
+				int productId = recipe.getIsSelectingIngredientAsProduct() ? recipe.getProductId() : currentProductId;
+				if (recipe.getAction() == CRAFT_CUT_GEMS || recipe.getAction() == FLETCH_CUT_TIPS) {
+					this.jewellersChiselModifier.provideRecipe(recipe);
+				}
+				this.actionManager.setAction(recipe.getAction(), amount, productId);
 			}
 		}
 		else {
@@ -593,9 +641,7 @@ public class ChatboxDetector extends ActionDetector
 			}
 		}
 		Widget questionWidget = this.client.getWidget(WIDGET_MAKE_PARENT, WIDGET_MAKE_QUESTION);
-		if (questionWidget != null) {
-			this.question = questionWidget.getText();
-		}
+		this.question = questionWidget == null ? null : questionWidget.getText();
 		log.debug("updated products: {}", Arrays.toString(this.widgetProductIds));
 	}
 
