@@ -7,9 +7,12 @@ import com.github.calebwhiting.runelite.api.TickManager;
 import com.github.calebwhiting.runelite.plugins.actionprogress.detect.*;
 import com.github.calebwhiting.runelite.plugins.actionprogress.event.ActionStartedEvent;
 import com.github.calebwhiting.runelite.plugins.actionprogress.event.ActionStoppedEvent;
+import com.google.inject.Binder;
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.TypeLiteral;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
@@ -34,6 +37,7 @@ import java.awt.*;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
+import java.util.List;
 
 @Slf4j
 @Singleton
@@ -80,6 +84,26 @@ public class ActionProgressPlugin extends Plugin
 
 	public boolean firstLogin = true;
 
+	@Override
+	public void configure(Binder binder)
+	{
+		// Avoid recursive just-in-time binding of the mutually injected managers.
+		binder.bind(ActionManager.class);
+		binder.bind(new TypeLiteral<List<ActionModifier>>() {}).toProvider(ActionModifiersProvider.class).in(Singleton.class);
+	}
+
+	private static class ActionModifiersProvider implements Provider<List<ActionModifier>>
+	{
+		@Inject private Provider<JewellersChiselModifier> chisel;
+		@Inject private Provider<FletchingKnifeModifier> knife;
+
+		@Override
+		public List<ActionModifier> get()
+		{
+			return List.of(chisel.get(), knife.get());
+		}
+	}
+
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
@@ -117,6 +141,7 @@ public class ActionProgressPlugin extends Plugin
 				this.injector.getInstance(ActionManager.class),
 				this.injector.getInstance(LocalPlayerManager.class)
 		);
+		this.eventHandlers.addAll(this.actionManager.getModifiers().get());
 		for (Class<?> detector : DETECTORS) {
 			log.debug("initializing detector {}", detector);
 			ActionDetector instance = (ActionDetector) this.injector.getInstance(detector);
@@ -134,6 +159,7 @@ public class ActionProgressPlugin extends Plugin
 		super.shutDown();
 		this.overlayManager.remove(this.overlay);
 		this.eventHandlers.forEach(this.eventBus::unregister);
+		this.clientThread.invoke(this.actionManager::shutDown);
 		for (Class<?> detector : DETECTORS) {
 			log.debug("shutDown detector {}", detector);
 			ActionDetector instance = (ActionDetector) this.injector.getInstance(detector);
